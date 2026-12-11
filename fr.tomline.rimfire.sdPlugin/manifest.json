@@ -1,0 +1,134 @@
+{
+  "SDKVersion": 3,
+  "Name": "Team Rimfire",
+  "Version": "0.2.0.0",
+  "Author": "TomLine prod&co",
+  "Description": "Pilote Stream Launcher et le panneau streamer Team Rimfire depuis le Stream Deck.",
+  "UUID": "fr.tomline.rimfire",
+  "Icon": "imgs/plugin",
+  "CodePath": "bin/plugin.js",
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "enabled"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.9"
+  },
+  "Category": "Team Rimfire",
+  "CategoryIcon": "imgs/plugin",
+  "Actions": [
+    {
+      "UUID": "fr.tomline.rimfire.launcher",
+      "Name": "Stream Launcher",
+      "Tooltip": "Lance, ferme ou bascule un profil Stream Launcher.",
+      "Icon": "imgs/launcher",
+      "PropertyInspectorPath": "ui/launcher.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/launcher",
+          "Title": "Live"
+        }
+      ]
+    },
+    {
+      "UUID": "fr.tomline.rimfire.modules",
+      "Name": "Panneau streamer",
+      "Tooltip": "Active, désactive ou bascule des modules du panneau streamer (récompenses, alertes, overlays...).",
+      "Icon": "imgs/modules",
+      "PropertyInspectorPath": "ui/modules.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/modules",
+          "Title": "Panneau"
+        },
+        {
+          "Image": "imgs/modules-on",
+          "Title": "Panneau"
+        }
+      ]
+    },
+    {
+      "UUID": "fr.tomline.rimfire.wheel",
+      "Name": "Roue à tourner",
+      "Tooltip": "Lance la roue du panneau streamer.",
+      "Icon": "imgs/wheel",
+      "PropertyInspectorPath": "ui/wheel.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/wheel",
+          "Title": "Roue"
+        }
+      ]
+    },
+    {
+      "UUID": "fr.tomline.rimfire.lastevent",
+      "Name": "Dernier événement",
+      "Tooltip": "Écran tactile (Stream Deck +) : dernier follow, sub, raid, bits... Molette = historique.",
+      "Icon": "imgs/event",
+      "PropertyInspectorPath": "ui/event.html",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$A0",
+        "TriggerDescription": {
+          "Rotate": "Historique",
+          "Push": "Retour au dernier"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/event",
+          "Title": ""
+        }
+      ]
+    },
+    {
+      "UUID": "fr.tomline.rimfire.favorite",
+      "Name": "Favori live (titre, jeu, tags)",
+      "Tooltip": "Applique un favori Stream Launcher (titre + jeu + tags) sur les plateformes connectées.",
+      "Icon": "imgs/favorite",
+      "PropertyInspectorPath": "ui/favorite.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/favorite",
+          "Title": ""
+        }
+      ]
+    },
+    {
+      "UUID": "fr.tomline.rimfire.giveaway",
+      "Name": "Giveaway",
+      "Tooltip": "Tire un gagnant, ouvre, suspend, reprend ou ferme le giveaway du panneau streamer.",
+      "Icon": "imgs/giveaway",
+      "PropertyInspectorPath": "ui/giveaway.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/giveaway",
+          "Title": "Tirage"
+        }
+      ]
+    }
+  ]
+}

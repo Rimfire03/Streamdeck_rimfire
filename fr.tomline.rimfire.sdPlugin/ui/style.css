@@ -1,0 +1,7 @@
+body{font:12px "Segoe UI",sans-serif;color:#d8d8d8;background:#2d2d2d;margin:8px}
+label,.sdpi-item{display:block;margin:6px 0}
+input,select{width:100%;box-sizing:border-box;background:#3d3d3d;color:#eee;border:1px solid #555;padding:4px}
+input[type=checkbox]{width:auto}
+button{margin:6px 0;padding:4px 10px}
+h4{margin:12px 0 4px;color:#9aa}
+#modules{max-height:200px;overflow:auto}
