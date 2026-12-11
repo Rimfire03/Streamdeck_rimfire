@@ -314,13 +314,29 @@ function paint(ctx, tok) {
 const paintAll = (tok) => ctxs.forEach((c, id) => { if (c.action === EVENT && tokenOf(c.settings) === tok) paint(id, tok); });
 
 function tokenOf(s) {
-  const v = String(s.alerts || "").trim() || autoAlerts;
+  if (global.token) return "site"; // compte lié : on suit les événements enregistrés par le site (tous les types, quelle que soit la config des alertes)
+  const v = String(s.alerts || "").trim();
   const m = v.match(/\/alerts\/([^/?#]+)/);
   return m ? m[1] : v;
 }
 
+// compte lié : relève /events toutes les 5 s ; les nouveaux événements (id inconnu) passent devant et l'affichage revient sur le dernier
+async function pollSite(tok, f) {
+  try {
+    const r = await site("/events?limit=10");
+    const list = r.events || [];
+    const known = new Set(f.history.map((e) => e.id));
+    const fresh = f.seeded && list.some((e) => !known.has(e.id));
+    f.history = list;
+    f.seeded = true;
+    f.error = "";
+    if (fresh || !f.painted) { f.painted = true; if (fresh) view.set(tok, 0); paintAll(tok); }
+  } catch (e) { f.error = e.message; log("événements : " + e.message); paintAll(tok); }
+}
+
 async function poll(tok) {
   const f = feeds.get(tok);
+  if (global.token) return pollSite(tok, f);
   // rien à afficher : on redemande l'historique au site toutes les 30 s (compte lié)
   if (!f.history.length && global.token && Date.now() - (f.lastSeed || 0) > 30000) { f.lastSeed = Date.now(); f.seeded = false; await seed(tok); if (f.history.length) paintAll(tok); }
   try {
@@ -350,12 +366,11 @@ async function seed(tok) {
 }
 
 async function startFeed(ctx) {
-  if (!autoAlerts && global.token) autoAlerts = (await overlays()).alerts || "";
   const c = ctxs.get(ctx);
   if (!c || c.action !== EVENT) return;
   const tok = tokenOf(c.settings);
   if (!tok) { log("alertes : jeton introuvable (compte non lié, ou route /overlays pas encore déployée sur le site)"); feeds.set("", { seq: null, history: [], error: "Lier le compte ou coller l'adresse" }); return paint(ctx, ""); }
-  if (!feeds.has(tok)) { const f = { seq: null, history: [] }; feeds.set(tok, f); await seed(tok); paintAll(tok); poll(tok); f.timer = setInterval(() => poll(tok), 2000); }
+  if (!feeds.has(tok)) { const f = { seq: null, history: [] }; feeds.set(tok, f); await seed(tok); paintAll(tok); poll(tok); f.timer = setInterval(() => poll(tok), global.token ? 5000 : 2000); }
   paintAll(tok);
 }
 
