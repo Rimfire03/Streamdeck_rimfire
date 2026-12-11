@@ -1,4 +1,4 @@
-﻿// Plugin Stream Deck "Team Rimfire" : zéro dépendance (Node 24 : WebSocket et fetch natifs).
+// Plugin Stream Deck "Team Rimfire" : zéro dépendance (Node 24 : WebSocket et fetch natifs).
 const { spawn } = require("node:child_process");
 const { existsSync } = require("node:fs");
 
