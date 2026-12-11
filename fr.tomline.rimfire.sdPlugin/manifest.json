@@ -1,9 +1,9 @@
 {
   "SDKVersion": 3,
   "Name": "Team Rimfire",
-  "Version": "0.3.0.0",
+  "Version": "0.3.1.0",
   "Author": "TomLine prod&co",
-  "Description": "Pilote Stream Launcher et le panneau streamer Team Rimfire depuis le Stream Deck.",
+  "Description": "Pilote Stream Launcher et le Panel Streamer Team Rimfire depuis le Stream Deck.",
   "UUID": "fr.tomline.rimfire",
   "Icon": "imgs/plugin",
   "CodePath": "bin/plugin.js",
@@ -41,8 +41,8 @@
     },
     {
       "UUID": "fr.tomline.rimfire.modules",
-      "Name": "Panneau streamer",
-      "Tooltip": "Active, désactive ou bascule des modules du panneau streamer (récompenses, alertes, overlays...).",
+      "Name": "Panel Streamer",
+      "Tooltip": "Active, désactive ou bascule des modules du Panel Streamer (récompenses, alertes, overlays...).",
       "Icon": "imgs/modules",
       "PropertyInspectorPath": "ui/modules.html",
       "Controllers": [
@@ -51,18 +51,18 @@
       "States": [
         {
           "Image": "imgs/modules",
-          "Title": "Panneau"
+          "Title": "Panel"
         },
         {
           "Image": "imgs/modules-on",
-          "Title": "Panneau"
+          "Title": "Panel"
         }
       ]
     },
     {
       "UUID": "fr.tomline.rimfire.wheel",
       "Name": "Roue à tourner",
-      "Tooltip": "Lance la roue du panneau streamer.",
+      "Tooltip": "Lance la roue du Panel Streamer.",
       "Icon": "imgs/wheel",
       "PropertyInspectorPath": "ui/wheel.html",
       "Controllers": [
@@ -117,7 +117,7 @@
     {
       "UUID": "fr.tomline.rimfire.giveaway",
       "Name": "Giveaway",
-      "Tooltip": "Tire un gagnant, ouvre, suspend, reprend ou ferme le giveaway du panneau streamer.",
+      "Tooltip": "Tire un gagnant, ouvre, suspend, reprend ou ferme le giveaway du Panel Streamer.",
       "Icon": "imgs/giveaway",
       "PropertyInspectorPath": "ui/giveaway.html",
       "Controllers": [

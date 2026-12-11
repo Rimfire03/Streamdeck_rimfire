@@ -248,6 +248,30 @@ const T = (x, y, size, str, fill = "#fff", weight = 700, anchor = "middle") => `
 const svg = (inner, bg = "#111", stripe = "") => "data:image/svg+xml;charset=utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="100" viewBox="0 0 200 100"><rect width="200" height="100" fill="${bg}"/>${stripe ? `<rect width="200" height="5" fill="${stripe}"/>` : ""}${inner}</svg>`);
 const img = (x, y, w) => (logo ? `<image xlink:href="${logo}" x="${x}" y="${y}" width="${w}" height="${w}"/>` : "");
 
+// images d'emotes : téléchargées une fois, gardées en data URL (Stream Deck n'affiche pas les adresses distantes dans une image SVG)
+const emoteImgs = new Map(); // url -> data URL, ou "" si indisponible
+async function loadEmotes(events) {
+  const urls = [...new Set((events || []).flatMap((e) => (e.parts || []).filter((p) => p.emote).map((p) => p.emote)))].filter((u) => !emoteImgs.has(u) && /^https:\/\//.test(u)).slice(0, 24);
+  await Promise.all(urls.map(async (u) => {
+    try {
+      const r = await fetch(u, { signal: AbortSignal.timeout(8000) });
+      const buf = Buffer.from(await r.arrayBuffer());
+      emoteImgs.set(u, r.ok && buf.length < 400000 ? `data:${(r.headers.get("content-type") || "image/png").split(";")[0]};base64,${buf.toString("base64")}` : "");
+    } catch { emoteImgs.set(u, ""); }
+  }));
+}
+
+// texte et emotes sur des lignes de 186 px : un mot ou une emote ne coupe jamais une ligne (une emote vaut 22 px)
+function flow(parts, size = 17, width = 186) {
+  const lines = [[]]; let x = 0;
+  const put = (item, w) => { if (x > 0 && x + w > width) { lines.push([]); x = 0; } lines[lines.length - 1].push({ ...item, x }); x += w + size * 0.3; };
+  for (const p of parts) {
+    if (p.emote) put({ emote: p.emote, name: p.name }, emoteImgs.get(p.emote) ? 22 : size * 0.56 * p.name.length);
+    else for (const w of String(p.text).split(/\s+/).filter(Boolean)) put({ word: w }, size * 0.56 * w.length);
+  }
+  return lines.filter((l) => l.length);
+}
+
 function card(ev, idx, n, pos, total) {
   if (typeof ev === "string" || !ev) {
     // état d'attente : le logo sur la première partie, le texte sur la deuxième (ou sur la seule partie s'il n'y en a qu'une)
@@ -288,6 +312,11 @@ function card(ev, idx, n, pos, total) {
     case "msg": {
       const k = roles.slice(0, idx).filter((r) => r === "msg").length;
       const count = roles.filter((r) => r === "msg").length;
+      if (ev.parts && ev.parts.length) {
+        const L = flow(ev.parts);
+        const mine = L.slice(k * 4, k * 4 + 4);
+        return svg(mine.map((line, i) => line.map((it) => it.emote && emoteImgs.get(it.emote) ? `<image xlink:href="${emoteImgs.get(it.emote)}" x="${6 + it.x}" y="${6 + i * 24}" width="22" height="22"/>` : T(6 + it.x, 22 + i * 24, 17, it.word ?? it.name, "#ddd", 400, "start")).join("")).join(""), "#111", stripe);
+      }
       const lines = wrap(msg, 19);
       let part = lines.slice(k * 4, k * 4 + 4);
       if (k === count - 1 && lines.length > count * 4 && part.length) part[part.length - 1] = part[part.length - 1].slice(0, 17) + "…";
@@ -328,6 +357,7 @@ async function pollSite(tok, f) {
   try {
     const r = await site("/events?limit=10");
     const list = r.events || [];
+    await loadEmotes(list);
     const known = new Set(f.history.map((e) => e.id));
     const fresh = f.seeded && list.some((e) => !known.has(e.id));
     f.history = list;
@@ -364,6 +394,7 @@ async function seed(tok) {
   try {
     const r = await site("/events?limit=10");
     f.history = (r.events || []).slice(0, 10);
+    await loadEmotes(f.history);
     f.seeded = true;
   } catch (e) { log("événements : " + e.message); }
 }
