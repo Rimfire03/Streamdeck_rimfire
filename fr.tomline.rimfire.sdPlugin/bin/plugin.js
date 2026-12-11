@@ -247,8 +247,11 @@ const img = (x, y, w) => (logo ? `<image xlink:href="${logo}" x="${x}" y="${y}" 
 
 function card(ev, idx, n, pos, total) {
   if (typeof ev === "string" || !ev) {
-    const lines = wrap(typeof ev === "string" ? ev : "Aucun événement", 16).slice(0, 4);
-    return idx === 0 ? svg(img(78, 6, 44) + lines.map((l, i) => T(100, 70 + i * 20 - (lines.length - 1) * 8, 16, l, "#bbb", 600)).join("")) : svg("");
+    // état d'attente : le logo sur la première partie, le texte sur la deuxième (ou sur la seule partie s'il n'y en a qu'une)
+    const lines = wrap(typeof ev === "string" ? ev : "Aucun événement", n > 1 ? 14 : 16).slice(0, 4);
+    const text = lines.map((l, i) => T(100, 62 + i * 20 - (lines.length - 1) * 10, 18, l, "#bbb", 600)).join("");
+    if (n === 1) return svg(img(78, 4, 40) + text.replace(/y="(\d+)"/g, (_, y) => `y="${Number(y) + 16}"`));
+    return idx === 0 ? svg(img(52, 22, 96)) : idx === 1 ? svg(text) : svg("");
   }
   const [name, color] = LABEL[ev.type] || [ev.type, "#888"];
   const v = ev.vars || {};
@@ -318,6 +321,8 @@ function tokenOf(s) {
 
 async function poll(tok) {
   const f = feeds.get(tok);
+  // rien à afficher : on redemande l'historique au site toutes les 30 s (compte lié)
+  if (!f.history.length && global.token && Date.now() - (f.lastSeed || 0) > 30000) { f.lastSeed = Date.now(); f.seeded = false; await seed(tok); if (f.history.length) paintAll(tok); }
   try {
     const r = await fetch(`${base()}/api/overlay/alerts/${encodeURIComponent(tok)}${f.seq === null && f.seeded ? "" : "?since=" + (f.seq ?? 0)}`, { signal: AbortSignal.timeout(10000) });
     const j = await r.json();
