@@ -1,4 +1,4 @@
-// Plugin Stream Deck "Team Rimfire" : zéro dépendance (Node 24 : WebSocket et fetch natifs).
+﻿// Plugin Stream Deck "Team Rimfire" : zéro dépendance (Node 24 : WebSocket et fetch natifs).
 const { spawn } = require("node:child_process");
 const { existsSync } = require("node:fs");
 
@@ -319,7 +319,7 @@ function tokenOf(s) {
 async function poll(tok) {
   const f = feeds.get(tok);
   try {
-    const r = await fetch(`${base()}/api/overlay/alerts/${encodeURIComponent(tok)}?since=${f.seq ?? 0}`, { signal: AbortSignal.timeout(10000) });
+    const r = await fetch(`${base()}/api/overlay/alerts/${encodeURIComponent(tok)}${f.seq === null && f.seeded ? "" : "?since=" + (f.seq ?? 0)}`, { signal: AbortSignal.timeout(10000) });
     const j = await r.json();
     if (!r.ok) { f.error = j.error || `HTTP ${r.status}`; log("alertes : " + f.error); paintAll(tok); }
     if (r.ok) {
@@ -333,13 +333,24 @@ async function poll(tok) {
 }
 
 let autoAlerts = ""; // jeton des alertes issu du site quand le champ est vide
+// historique réel depuis le site (compte lié) : l'affichage ne démarre jamais vide
+async function seed(tok) {
+  const f = feeds.get(tok);
+  if (!f || f.seeded || !global.token) return;
+  try {
+    const r = await site("/events?limit=10");
+    f.history = (r.events || []).slice(0, 10);
+    f.seeded = true;
+  } catch (e) { log("événements : " + e.message); }
+}
+
 async function startFeed(ctx) {
   if (!autoAlerts && global.token) autoAlerts = (await overlays()).alerts || "";
   const c = ctxs.get(ctx);
   if (!c || c.action !== EVENT) return;
   const tok = tokenOf(c.settings);
   if (!tok) { log("alertes : jeton introuvable (compte non lié, ou route /overlays pas encore déployée sur le site)"); feeds.set("", { seq: null, history: [], error: "Lier le compte ou coller l'adresse" }); return paint(ctx, ""); }
-  if (!feeds.has(tok)) { const f = { seq: null, history: [] }; feeds.set(tok, f); poll(tok); f.timer = setInterval(() => poll(tok), 2000); }
+  if (!feeds.has(tok)) { const f = { seq: null, history: [] }; feeds.set(tok, f); await seed(tok); paintAll(tok); poll(tok); f.timer = setInterval(() => poll(tok), 2000); }
   paintAll(tok);
 }
 
