@@ -1,7 +1,7 @@
 {
   "SDKVersion": 3,
   "Name": "Team Rimfire",
-  "Version": "0.2.4.0",
+  "Version": "0.3.0.0",
   "Author": "TomLine prod&co",
   "Description": "Pilote Stream Launcher et le panneau streamer Team Rimfire depuis le Stream Deck.",
   "UUID": "fr.tomline.rimfire",
@@ -127,6 +127,26 @@
         {
           "Image": "imgs/giveaway",
           "Title": "Tirage"
+        }
+      ]
+    },
+    {
+      "UUID": "fr.tomline.rimfire.queue",
+      "Name": "Liste d'attente",
+      "Tooltip": "Ouvre, ferme ou bascule la liste d'attente des viewers.",
+      "Icon": "imgs/queue",
+      "PropertyInspectorPath": "ui/queue.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/queue",
+          "Title": "File"
+        },
+        {
+          "Image": "imgs/queue-on",
+          "Title": "File"
         }
       ]
     }

@@ -10,6 +10,8 @@ const DEFAULT_EXE = "C:\\Program Files (x86)\\Stream Launcher\\StreamLauncher.ex
 const LAUNCHER = "fr.tomline.rimfire.launcher";
 const FAVORITE = "fr.tomline.rimfire.favorite";
 const GIVEAWAY = "fr.tomline.rimfire.giveaway";
+const QUEUE = "fr.tomline.rimfire.queue";
+const QUEUE_ID = "queue"; // module « liste d'attente » du panneau
 const MODULES = "fr.tomline.rimfire.modules";
 const WHEEL = "fr.tomline.rimfire.wheel";
 const EVENT = "fr.tomline.rimfire.lastevent";
@@ -146,9 +148,9 @@ async function modules(s, ctx) {
 
 async function refresh(ctx) {
   const c = ctxs.get(ctx);
-  if (!c || c.action !== MODULES || !global.token) return;
+  if (!c || (c.action !== MODULES && c.action !== QUEUE) || !global.token) return;
   try {
-    const want = ids(c.settings.ids);
+    const want = c.action === QUEUE ? [QUEUE_ID] : ids(c.settings.ids);
     const cur = (await site("/modules")).modules.filter((m) => want.includes(m.id));
     send({ event: "setState", context: ctx, payload: { state: cur.length && cur.every((m) => m.enabled) ? 1 : 0 } });
   } catch { /* hors ligne : état inchangé */ }
@@ -193,6 +195,7 @@ ws.onmessage = async ({ data }) => {
         if (m.action === LAUNCHER) launcher(s);
         else if (m.action === FAVORITE) favorite(s);
         else if (m.action === MODULES) await modules(s, ctx);
+        else if (m.action === QUEUE) await modules({ ids: QUEUE_ID, mode: s.mode }, ctx);
         else if (m.action === WHEEL) await wheel(s, ctx);
         else if (m.action === GIVEAWAY) await giveaway(s, ctx);
         send({ event: "showOk", context: ctx });
