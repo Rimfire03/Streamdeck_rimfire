@@ -1,7 +1,7 @@
 {
   "SDKVersion": 3,
   "Name": "Team Rimfire",
-  "Version": "0.3.1.0",
+  "Version": "0.3.2.0",
   "Author": "TomLine prod&co",
   "Description": "Pilote Stream Launcher et le Panel Streamer Team Rimfire depuis le Stream Deck.",
   "UUID": "fr.tomline.rimfire",

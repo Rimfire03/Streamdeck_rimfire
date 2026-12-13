@@ -272,7 +272,7 @@ function flow(parts, size = 17, width = 186) {
   return lines.filter((l) => l.length);
 }
 
-function card(ev, idx, n, pos, total) {
+function card(ev, idx, n, pos, total, chosen) {
   if (typeof ev === "string" || !ev) {
     // état d'attente : le logo sur la première partie, le texte sur la deuxième (ou sur la seule partie s'il n'y en a qu'une)
     const lines = wrap(typeof ev === "string" ? ev : "Aucun événement", n > 1 ? 14 : 16).slice(0, 4);
@@ -285,7 +285,8 @@ function card(ev, idx, n, pos, total) {
   const amount = v.amount && v.amount !== "0" ? String(v.amount) : "";
   const user = String(v.user || "");
   const msg = String(v.message || "");
-  const roles = PLAN[Math.min(n, 6)];
+  // contenu choisi pour chaque partie (réglage de la molette), sinon la répartition automatique
+  const roles = PLAN[Math.min(n, 6)].map((r, i) => chosen?.[i] || r);
   const role = roles[idx];
   if (!role) return svg("");
   const hasAmountRole = roles.includes("amount") || role === "solo";
@@ -340,7 +341,8 @@ function paint(ctx, tok) {
   const max = dialCount(me.device);
   const n = Math.min(Math.max(Number(me.settings?.parts) || g.length, 1), max);
   const pos = Math.min(view.get(tok) || 0, Math.max((f?.history.length || 1) - 1, 0));
-  const c = card(f?.history[pos] ?? (f?.error || null), Math.max(g.indexOf(ctx), 0), n, pos, f?.history.length || 0);
+  const chosen = g.map((id) => ctxs.get(id)?.settings?.content);
+  const c = card(f?.history[pos] ?? (f?.error || null), Math.max(g.indexOf(ctx), 0), n, pos, f?.history.length || 0, chosen);
   send({ event: "setFeedback", context: ctx, payload: { canvas: c } });
 }
 const paintAll = (tok) => ctxs.forEach((c, id) => { if (c.action === EVENT && tokenOf(c.settings) === tok) paint(id, tok); });
