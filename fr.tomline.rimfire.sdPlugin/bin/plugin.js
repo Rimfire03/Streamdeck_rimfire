@@ -1,4 +1,4 @@
-// Plugin Stream Deck "Team Rimfire" : zéro dépendance (Node 24 : WebSocket et fetch natifs).
+// Plugin Stream Deck "Raybot" : zéro dépendance (Node 24 : WebSocket et fetch natifs).
 const { spawn } = require("node:child_process");
 const { existsSync } = require("node:fs");
 
@@ -18,10 +18,27 @@ const EVENT = "fr.tomline.rimfire.lastevent";
 let global = {}; // { url, token, exe }
 const ctxs = new Map(); // context -> { action, settings }
 
-const base = () => (global.url || "https://www.rimfire.fr").replace(/\/+$/, "");
+const base = () => (global.url || "https://raybot.fr").replace(/\/+$/, "");
 const ids = (s) => String(s || "").split(";").map((x) => x.trim()).filter(Boolean);
 
 const toPI = (action, context, payload) => send({ event: "sendToPropertyInspector", action, context, payload });
+// Passage du site Team Rimfire à Raybot : le jeton de l'ancien site ne vaut rien sur le nouveau, il faut relier le compte une fois.
+// Tout le reste est gardé (chemin de Stream Launcher, réglages de chaque touche : profils, modules, favoris, giveaway, affichage des molettes).
+function migrateGlobal() {
+  if (global.site === "raybot") return false;
+  const old = global;
+  saveGlobal({ exe: old.exe, site: "raybot", previous: old.token ? old.channel || "ancien compte" : "" });
+  return true;
+}
+// adresses collées depuis l'ancien site (roue, alertes) : vidées, elles se remplissent seules une fois le compte Raybot lié
+function migrateSettings(ctx, action, settings) {
+  const stale = (v) => /rimfire\.fr/i.test(String(v || ""));
+  const next = { ...settings };
+  let changed = false;
+  for (const k of ["wheel", "alerts"]) if (stale(next[k])) { delete next[k]; changed = true; }
+  if (changed) send({ event: "setSettings", context: ctx, payload: next });
+  return next;
+}
 function saveGlobal(g) { global = g; send({ event: "setGlobalSettings", context: args.pluginUUID, payload: g }); }
 
 // Liaison au compte du site (flux « code appareil », comme Stream Launcher) : le navigateur s'ouvre sur le site, on clique « Autoriser », le jeton revient seul.
@@ -167,11 +184,12 @@ ws.onmessage = async ({ data }) => {
   switch (m.event) {
     case "didReceiveGlobalSettings":
       global = m.payload.settings || {};
+      if (migrateGlobal()) break; // saveGlobal renvoie les réglages migrés
       ov = null; autoAlerts = "";
       ctxs.forEach((_, c) => { refresh(c); startFeed(c); });
       break;
     case "willAppear":
-      ctxs.set(ctx, { action: m.action, settings: m.payload.settings || {} });
+      ctxs.set(ctx, { action: m.action, settings: migrateSettings(ctx, m.action, m.payload.settings || {}) });
       refresh(ctx);
       break;
     case "willDisappear":
@@ -186,7 +204,7 @@ ws.onmessage = async ({ data }) => {
       if (m.payload.cmd === "profiles") { try { toPI(m.action, ctx, { profiles: profiles() }); } catch (e) { toPI(m.action, ctx, { error: e.message }); } break; }
       if (m.payload.cmd === "link") { link(m.action, ctx); break; }
       if (m.payload.cmd === "unlink") { saveGlobal({ ...global, token: "", channel: "" }); toPI(m.action, ctx, { linked: false }); break; }
-      if (m.payload.cmd === "status") { toPI(m.action, ctx, { linked: !!global.token, channel: global.channel || "" }); break; }
+      if (m.payload.cmd === "status") { toPI(m.action, ctx, { linked: !!global.token, channel: global.channel || "", previous: global.previous || "" }); break; }
       if (m.payload.cmd === "list") site("/modules").then((r) => send({ event: "sendToPropertyInspector", action: m.action, context: ctx, payload: { modules: r.modules } })).catch((e) => send({ event: "sendToPropertyInspector", action: m.action, context: ctx, payload: { error: e.message } }));
       break;
     case "keyDown": {

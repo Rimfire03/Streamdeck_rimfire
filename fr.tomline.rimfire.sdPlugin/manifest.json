@@ -1,9 +1,9 @@
 {
   "SDKVersion": 3,
-  "Name": "Team Rimfire",
-  "Version": "0.3.3.0",
+  "Name": "Raybot",
+  "Version": "0.4.0.0",
   "Author": "TomLine prod&co",
-  "Description": "Pilote Stream Launcher et le Panel Streamer Team Rimfire depuis le Stream Deck.",
+  "Description": "Pilote Stream Launcher et le Panel Raybot depuis le Stream Deck.",
   "UUID": "fr.tomline.rimfire",
   "Icon": "imgs/plugin",
   "CodePath": "bin/plugin.js",
@@ -20,7 +20,7 @@
   "Software": {
     "MinimumVersion": "6.9"
   },
-  "Category": "Team Rimfire",
+  "Category": "Raybot",
   "CategoryIcon": "imgs/points-r",
   "Actions": [
     {
@@ -41,8 +41,8 @@
     },
     {
       "UUID": "fr.tomline.rimfire.modules",
-      "Name": "Panel Streamer",
-      "Tooltip": "Active, désactive ou bascule des modules du Panel Streamer (récompenses, alertes, overlays...).",
+      "Name": "Panel Raybot",
+      "Tooltip": "Active, désactive ou bascule des modules du Panel Raybot (récompenses, alertes, overlays...).",
       "Icon": "imgs/modules",
       "PropertyInspectorPath": "ui/modules.html",
       "Controllers": [
@@ -62,7 +62,7 @@
     {
       "UUID": "fr.tomline.rimfire.wheel",
       "Name": "Roue à tourner",
-      "Tooltip": "Lance la roue du Panel Streamer.",
+      "Tooltip": "Lance la roue du Panel Raybot.",
       "Icon": "imgs/wheel",
       "PropertyInspectorPath": "ui/wheel.html",
       "Controllers": [
@@ -117,7 +117,7 @@
     {
       "UUID": "fr.tomline.rimfire.giveaway",
       "Name": "Giveaway",
-      "Tooltip": "Tire un gagnant, ouvre, suspend, reprend ou ferme le giveaway du Panel Streamer.",
+      "Tooltip": "Tire un gagnant, ouvre, suspend, reprend ou ferme le giveaway du Panel Raybot.",
       "Icon": "imgs/giveaway",
       "PropertyInspectorPath": "ui/giveaway.html",
       "Controllers": [

@@ -64,7 +64,7 @@ function showModules(list) {
 }
 
 function showLink(s) {
-  $("#linkstate").textContent = s.linked ? "Lié" + (s.channel ? " : " + s.channel : "") : "Non lié";
+  $("#linkstate").textContent = s.linked ? "Lié" + (s.channel ? " : " + s.channel : "") : s.previous ? "Non lié : le site est passé de Team Rimfire à Raybot, relie ton compte Raybot (tes réglages sont conservés)." : "Non lié";
   $("#link").style.display = s.linked ? "none" : ""; $("#unlink").style.display = s.linked ? "" : "none";
 }
 
